@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS ORDER GUARD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e19;color:#eef3ff;font-family:Arial,sans-serif}
+header{padding:22px 5%;border-bottom:1px solid #26334a;display:flex;justify-content:space-between}
+.logo{font-size:21px;font-weight:bold}
+.logo span{color:#42d9bd}
+main{max-width:1100px;margin:auto;padding:28px 5%}
+.sub,small{color:#91a0b8}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card,.panel{background:#111a2b;border:1px solid #26334a;border-radius:14px;padding:18px}
+.number{font-size:28px;font-weight:bold;margin-top:12px}
+.green{color:#42d9bd}.yellow{color:#ffc76b}.red{color:#ff777e}
+.section{display:flex;justify-content:space-between;align-items:center;margin:30px 0 15px}
+button{background:#42d9bd;color:#07131b;border:0;border-radius:9px;padding:12px;font-weight:bold}
+input,select{background:#0b1322;color:white;border:1px solid #2b3a53;border-radius:9px;padding:12px;width:100%}
+.filters{display:grid;grid-template-columns:1fr 160px;gap:10px;margin-bottom:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:right;padding:14px;border-bottom:1px solid #26334a;font-size:13px}
+th{color:#91a0b8}
+.tag{color:#42d9bd;background:#193b39;padding:6px 9px;border-radius:20px}
+.warn{color:#ffc76b;background:#42351f}
+.bad{color:#ff777e;background:#45252d}
+.note{color:#91a0b8;font-size:13px;line-height:1.8}
+footer{text-align:center;padding:30px;color:#64728a}
+@media(max-width:650px){.cards{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr}main{padding:20px 4%}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">NEXUS <span>ORDER GUARD</span></div>
+<div class="green">● DEMO</div>
+</header>
+<main>
+<h1>لوحة مراقبة الطلبات</h1>
+<p class="sub">إدارة ومراقبة طلبات متجرك بذكاء</p>
+
+<div class="cards">
+<div class="card"><small>إجمالي الطلبات</small><div class="number">128</div></div>
+<div class="card"><small>طلبات مؤكدة</small><div class="number green">94</div></div>
+<div class="card"><small>تحتاج مراجعة</small><div class="number yellow">21</div></div>
+<div class="card"><small>طلبات ملغاة</small><div class="number red">13</div></div>
+</div>
+
+<div class="section">
+<h3>الطلبات الأخيرة</h3>
+<button onclick="addOrder()">+ إضافة طلب</button>
+</div>
+
+<div class="filters">
+<input id="search" placeholder="ابحث عن طلب أو عميل" oninput="render()">
+<select id="filter" onchange="render()">
+<option value="all">كل الحالات</option>
+<option value="confirmed">مؤكد</option>
+<option value="review">مراجعة</option>
+<option value="cancelled">ملغي</option>
+</select>
+</div>
+
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>رقم الطلب</th><th>العميل</th><th>المنتج</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+<tbody id="orders"></tbody>
+</table>
+</div>
+
+<div class="section"><h3>مركز المراجعة</h3></div>
+<div class="panel">
+<h3 class="yellow">⚠️ طلبات تحتاج انتباه</h3>
+<p class="note">راجع تفاصيل الطلبات ومعلومات العملاء قبل معالجة الطلب.</p>
+<p class="note">هذه نسخة تجريبية ببيانات وهمية، وليست نظام كشف احتيال حقيقياً.</p>
+</div>
+</main>
+<footer>NEXUS ORDER GUARD © 2026</footer>
+
+<script>
+let orders=[
+{id:"#NG-1028",name:"أحمد محمد",product:"إلكترونيات",price:"$85",status:"review"},
+{id:"#NG-1027",name:"سارة علي",product:"ملابس",price:"$42",status:"confirmed"},
+{id:"#NG-1026",name:"عمر حسن",product:"منزل ومطبخ",price:"$63",status:"cancelled"},
+{id:"#NG-1025",name:"نور كريم",product:"عناية وجمال",price:"$29",status:"confirmed"},
+{id:"#NG-1024",name:"مصطفى سعد",product:"إلكترونيات",price:"$110",status:"review"},
+{id:"#NG-1023",name:"مريم أحمد",product:"ملابس",price:"$55",status:"confirmed"}
+];
+
+const labels={confirmed:"مؤكد",review:"مراجعة",cancelled:"ملغي"};
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let f=document.getElementById("filter").value;
+let list=orders.filter(o=>
+(f==="all"||o.status===f)&&
+(o.name.toLowerCase().includes(q)||o.id.toLowerCase().includes(q))
+);
+document.getElementById("orders").innerHTML=list.map(o=>
+`<tr><td>${o.id}</td><td>${o.name}</td><td>${o.product}</td><td>${o.price}</td><td><span class="tag ${o.status==="review"?"warn":o.status==="cancelled"?"bad":""}">${labels[o.status]}</span></td></tr>`
+).join("")||'<tr><td colspan="5">لا توجد طلبات</td></tr>';
+}
+
+function addOrder(){
+let n=orders.length+1024;
+orders.unshift({
+id:"#NG-"+n,
+name:"عميل تجريبي",
+product:"منتج جديد",
+price:"$50",
+status:"review"
+});
+render();
+}
+render();
+</script>
+</body>
+</html>
